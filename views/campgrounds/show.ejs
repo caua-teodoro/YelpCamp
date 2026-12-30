@@ -1,16 +1,34 @@
 <% layout('layouts/boilerplate') %>
-<h1><%=campground.title%></h1>
-<h2><%=campground.location%></h2>
 
-<p>
-    <a href="/campgrounds/<%=campground._id%>/edit">edit</a>
-</p>
+    <div class="row">
+        <div class="col-6 offset-3">
 
-<p>
-    <form action="/campgrounds/<%=campground.id%>?_method=DELETE" method="post">
-        <button>DELETE</button>
-    </form>
-</p>
-<footer>
-    <a href="/campgrounds">All campgrounds</a>
-</footer>
+            <div class="card my-4">
+                <img src="<%=campground.image%>" class="card-img-top" alt="...">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <%=campground.title%>
+                    </h5>
+                    <p class="card-text">
+                        <%=campground.description%>
+                    </p>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <%=campground.location%>
+                    </li>
+                    <li class="list-group-item">$<%=Math.floor(campground.price);%>
+                    </li>
+                    <!-- <li class="list-group-item">A third item</li> -->
+                </ul>
+                <div class="card-body">
+                    <a href="/campgrounds/<%=campground._id%>/edit" class="card-link btn btn-light">Edit</a>
+                    <!-- <a href="#" class="card-link">Another link</a> -->
+                    <form class="card-link d-inline" action="/campgrounds/<%=campground.id%>?_method=DELETE" method="post">
+                        <button class="btn btn-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
