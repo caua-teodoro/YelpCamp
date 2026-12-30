@@ -1,20 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Campgrounds</title>
-</head>
-<body>
+<% layout('layouts/boilerplate') %>
     <h1>All Campgrounds</h1>
-    <div>
-        <a href="/campgrounds/new">Add campground</a>
-    </div>
-    <ul>
+
+    <section class="d-flex flex-wrap justify-content-center gap-4 my-4">
         <% for (let c of campgrounds) { %>
-            <li><a href="/campgrounds/<%=c._id%>"><%=c.title%></a></li>
+
+            <div class="card" style="width: 18rem;">
+                <img src="<%=c.image%>" class="card-img-top" style="height: 12rem; object-fit: cover;"
+                    alt="<%=c.title%>">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <%=c.title%>
+                    </h5>
+                    <p class="card-text">
+                        <small class="text-black-50"><%=c.location%></small>
+                    </p>
+                    <p class="card-text">Some quick example text to build on the card title and make up the bulk of the
+                        card’s content.</p>
+                    <a href="/campgrounds/<%=c._id%>" class="btn btn-primary">Details</a>
+                </div>
+            </div>
         <% } %>
-    </ul>
-    
-</body>
-</html>
+    </section>

@@ -23,9 +23,14 @@ const seedDB = async () => {
 
   for (let i = 0; i < 50; i++) {
     const randomCity = sample(cities);
+    const price = Math.floor(Math.random() * 100) + Math.random();
+    // const image = `https://picsum.photos/400?random=${Math.random()}`
     const camp = new Campground({
       location: `${randomCity.city}, ${randomCity.state}`,
-      title: `${sample(descriptors)} ${sample(places)}`
+      title: `${sample(descriptors)} ${sample(places)}`,
+      image: `https://picsum.photos/seed/campground-${i}/400/300`,
+      description: 'Tucked beneath towering pines beside a quiet creek, Whispering Ridge Campground offers a peaceful woodland retreat. Each dirt clearing features a timber picnic table and stone fire pit, surrounded by hiking trails by day and open, starry skies by night.',
+      price
     });
     await camp.save();
   }

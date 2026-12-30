@@ -4,6 +4,7 @@ const express = require('express');
 const methodOverride = require('method-override');
 const path = require('path');
 const mongoose = require('mongoose');
+const ejsMate = require('ejs-mate');
 const PORT = process.env.PORT || 3000;
 
 const Campground = require('./models/campground');
@@ -22,6 +23,7 @@ db.once("open", () => {
 
 const app = express();
 
+app.engine('ejs', ejsMate)
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
@@ -43,8 +45,8 @@ app.get('/campgrounds/new', (req, res) => {
 
 app.post('/campgrounds', async (req, res) => {
   try {
-    const { title, location } = req.body.campground;
-    const campground = new Campground({ title, location });
+    const { title, location, image, price, description } = req.body.campground;
+    const campground = new Campground({ title, location, image, price, description});
     await campground.save();
     res.redirect(`/campgrounds/${campground._id}`);
   } catch (err) {
@@ -77,10 +79,10 @@ app.get('/campgrounds/:id/edit', async (req, res) => {
 app.put('/campgrounds/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, location } = req.body.campground;
+    const { title, location, image, price, description } = req.body.campground;
     await Campground.findByIdAndUpdate(
       id,
-      { title, location },
+      { title, location, image, price, description },
       { runValidators: true }
     );
     res.redirect(`/campgrounds/${id}`);
