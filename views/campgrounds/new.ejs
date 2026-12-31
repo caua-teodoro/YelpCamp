@@ -2,18 +2,27 @@
     <div class="row">
         <h1 class="text-center">Add a new Campground</h1>
         <div class="col-6 offset-3">
-            <form action="/campgrounds" method="post">
+            <form action="/campgrounds" method="post" novalidate class="validated-form">
                 <div class="mb-3">
                     <label for="title" class="form-label">Title</label>
-                    <input type="text" class="form-control" id="title" name="campground[title]">
+                    <input type="text" class="form-control" id="title" name="campground[title]" required>
+                    <div class="valid-feedback">
+                        Looks good!
+                    </div>
                 </div>
                 <div class="mb-3">
                     <label for="location" class="form-label">Location</label>
-                    <input type="text" id="location" class="form-control" name="campground[location]">
+                    <input type="text" id="location" class="form-control" name="campground[location]" required>
+                    <div class="valid-feedback">
+                        Looks good!
+                    </div>
                 </div>
                 <div class="mb-3">
                     <label for="image" class="form-label">Image URL</label>
-                    <input type="text" id="image" class="form-control" name="campground[image]">
+                    <input type="text" id="image" class="form-control" name="campground[image]" required>
+                    <div class="valid-feedback">
+                        Looks good!
+                    </div>
                 </div>
 
                 <div class="mb-3">
@@ -21,17 +30,25 @@
                     <div class="input-group">
                         <span class="input-group-text">$</span>
                         <input type="text" id="price" name="campground[price]" class="form-control"
-                            aria-label="Amount (to the nearest dollar)" placeholder="0.00">
+                            aria-label="Amount (to the nearest dollar)" placeholder="0.00" required>
                         <!-- <span class="input-group-text">.00</span> -->
+                        <div class="valid-feedback">
+                            Looks good!
+                        </div>
                     </div>
                 </div>
 
                 <div class="mb-3">
                     <label for="description" class="form-label">Description</label>
-                    <textarea type="text" id="description" class="form-control"
-                        name="campground[description]"></textarea>
+                    <textarea type="text" id="description" class="form-control" name="campground[description]"
+                        required></textarea>
+                    <div class="valid-feedback">
+                        Looks good!
+                    </div>
                 </div>
                 <button class="btn btn-success">Submit</button>
             </form>
         </div>
     </div>
+
+    
