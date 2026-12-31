@@ -5,6 +5,9 @@ const methodOverride = require('method-override');
 const path = require('path');
 const mongoose = require('mongoose');
 const ejsMate = require('ejs-mate');
+const catchAsync = require('./utils/catchAsync');
+const ExpressError = require('./utils/ExpressError');
+const campgroundSchema = require('./schemas');
 const PORT = process.env.PORT || 3000;
 
 const Campground = require('./models/campground');
@@ -30,6 +33,19 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride('_method'));
 
+const validateCampground = (req, res, next) => {
+  // this is not a mongoose schema validation, this is a Joi validation.
+  // Joi is a library that allows you to validate data before it is sent to the database.
+  // This is useful because it allows you to catch errors before they happen.
+  const { error } = campgroundSchema.validate(req.body);
+  if (error) {
+    const msg = error.details.map(el => el.message).join(',');
+    throw new ExpressError(msg, 400);
+  } else {
+    next();
+  }
+}
+
 app.get('/', (req, res) => {
   res.render('home');
 });
@@ -43,63 +59,51 @@ app.get('/campgrounds/new', (req, res) => {
   res.render('campgrounds/new');
 });
 
-app.post('/campgrounds', async (req, res) => {
-  try {
-    const { title, location, image, price, description } = req.body.campground;
-    const campground = new Campground({ title, location, image, price, description});
-    await campground.save();
-    res.redirect(`/campgrounds/${campground._id}`);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send('Unable to save campground');
-  }
+app.post('/campgrounds', validateCampground, catchAsync(async (req, res, next) => {
+  const { title, location, image, price, description } = req.body.campground;
+  const campground = new Campground({ title, location, image, price, description });
+  await campground.save();
+  res.redirect(`/campgrounds/${campground._id}`);
+}));
 
+app.get('/campgrounds/:id', catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const campground = await Campground.findById(id);
+  res.render('campgrounds/show', { campground });
+}));
+
+app.get('/campgrounds/:id/edit', catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const campground = await Campground.findById(id);
+  res.render('campgrounds/edit', { campground });
+}));
+
+app.put('/campgrounds/:id', validateCampground, catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const { title, location, image, price, description } = req.body.campground;
+  await Campground.findByIdAndUpdate(
+    id,
+    { title, location, image, price, description },
+    { runValidators: true }
+  );
+  res.redirect(`/campgrounds/${id}`);
+}));
+
+app.delete('/campgrounds/:id', catchAsync(async (req, res) => {
+  const { id } = req.params;
+  await Campground.findByIdAndDelete(id);
+  res.redirect('/campgrounds');
+}));
+
+app.all('/{*path}', (req, res, next) => {
+  next(new ExpressError('Page Not Found', 404));
 });
 
-app.get('/campgrounds/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const campground = await Campground.findById(id);
-    res.render('campgrounds/show', { campground });
-  } catch (err) {
-
-  }
+app.use((err, req, res, next) => {
+  const { statusCode = 500 } = err;
+  if (!err.message) err.message = 'Oh No, Something went Wrong!'
+  res.status(statusCode).render('error', { err });
 });
-
-app.get('/campgrounds/:id/edit', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const campground = await Campground.findById(id);
-    res.render('campgrounds/edit', { campground });
-  } catch (err) {
-    console.error(err);
-  }
-});
-
-app.put('/campgrounds/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { title, location, image, price, description } = req.body.campground;
-    await Campground.findByIdAndUpdate(
-      id,
-      { title, location, image, price, description },
-      { runValidators: true }
-    );
-    res.redirect(`/campgrounds/${id}`);
-  } catch (err) {
-    console.error(err);
-  }
-});
-
-app.delete('/campgrounds/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    await Campground.findByIdAndDelete(id);
-    res.redirect('/campgrounds');
-  } catch(err) {
-    console.log(err);
-  }
-})
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
